@@ -146,11 +146,10 @@ export default function FilterDrawer({
   const groupMode = draft.mode === "group";
   const targetDiner = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (focusTarget === null) return;
+    const diner = targetDiner.current;
+    if (focusTarget === null || !diner) return;
+    diner.open = true;
     const frame = requestAnimationFrame(() => {
-      const diner = targetDiner.current;
-      if (!diner) return;
-      diner.open = true;
       const summary = diner.querySelector("summary");
       summary?.scrollIntoView({ block: "start" });
       summary?.focus({ preventScroll: true });

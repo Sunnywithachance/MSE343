@@ -9,7 +9,6 @@ import {
   MapPin,
   MoveHorizontal,
   Minus,
-  Pencil,
   Plus,
   Search,
   ShieldAlert,
@@ -45,8 +44,9 @@ import {
 } from "./utils/storage";
 import { sugarCaveat, withoutRequirement } from "./utils/foodNeeds";
 import { useRestaurantNavigation } from "./utils/useRestaurantNavigation";
-import { Brand, DietPicker, Modal, ProfileRequirements } from "./components/shared";
+import { Brand, DietPicker, Modal } from "./components/shared";
 import AllergyDrawer from "./components/AllergyDrawer";
+import DinerSummary from "./components/DinerSummary";
 import FilterDrawer, {
   EvidenceControls,
   type FilterFocusTarget,
@@ -228,28 +228,10 @@ export default function App() {
           },
     );
   };
-  const dietaryChips = (
-    selected: Requirement[],
-    index: number,
-    dinerLabel?: string,
-  ) =>
-    selected.map((requirement) => {
-      const label = requirements[requirement];
-      return (
-        <button
-          key={requirement}
-          className="chip dietary"
-          aria-label={`Remove ${dinerLabel ? `${dinerLabel}: ` : ""}${label} filter`}
-          onClick={() => {
-            activeDietaryHeading.current?.focus({ preventScroll: true });
-            removeRequirement(requirement, index);
-          }}
-        >
-          <span>{label}</span>
-          <X size={17} aria-hidden="true" />
-        </button>
-      );
-    });
+  const removeDietaryFilter = (index: number, requirement: Requirement) => {
+    activeDietaryHeading.current?.focus({ preventScroll: true });
+    removeRequirement(requirement, index);
+  };
   const clearDietaryFilters = () => {
     setFilters((f) => ({
       ...f,
@@ -270,6 +252,15 @@ export default function App() {
   ]
     .filter((s) => s.toLowerCase().includes(filters.query.toLowerCase()))
     .slice(0, 7);
+  const openDinerFilters = (index: number, trigger: HTMLButtonElement) => {
+    trigger.focus({ preventScroll: true });
+    if (index === 0) {
+      setPanel("profile");
+      return;
+    }
+    setFilterFocus(index);
+    setPanel("filters");
+  };
   const share = async () => {
     const text = `Plateful · Saved restaurants (fictional academic prototype)\nSearching near ${origins[filters.origin].name}\n${shortlist
       .map((id) => {
@@ -600,65 +591,28 @@ export default function App() {
                     : `${allRequirements.length} dietary ${allRequirements.length === 1 ? "filter" : "filters"} active.`}
                 </p>
                 {groupMode ? (
-                  <div
-                    className="active-dietary-diners"
-                    role="region"
-                    aria-label="Dietary filters by diner"
-                  >
-                    {filters.diners.map((diner, index) => {
-                      const isProfileDiner = index === 0;
-                      const name = diner.label.trim() || `Person ${index + 1}`;
-                      const headingId = `active-dietary-diner-${index}`;
-                      return (
-                        <section
-                          className={isProfileDiner
-                            ? "active-dietary-diner profile-diner"
-                            : "active-dietary-diner"}
-                          key={index}
-                          aria-labelledby={headingId}
-                        >
-                          <div className="diner-card-heading">
-                            <h3 id={headingId}>{name}</h3>
-                            {isProfileDiner ? (
-                              <p className="dietary-empty">From your profile</p>
-                            ) : diner.requirements.length === 0 && (
-                              <p className="dietary-empty">No restrictions</p>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            className="diner-edit-button"
-                            aria-label={isProfileDiner
-                              ? "View my saved dietary restrictions"
-                              : `Edit ${name}’s dietary restrictions`}
-                            aria-haspopup="dialog"
-                            onClick={(event) => {
-                              event.currentTarget.focus({ preventScroll: true });
-                              setFilterFocus(index);
-                              setPanel("filters");
-                            }}
-                          >
-                            {!isProfileDiner && <Pencil size={13} aria-hidden="true" />}
-                            {isProfileDiner ? "View" : "Edit"}
-                          </button>
-                          {isProfileDiner ? (
-                            <ProfileRequirements value={diner.requirements} />
-                          ) : diner.requirements.length > 0 && (
-                            <div className="active-dietary-list">
-                              {dietaryChips(diner.requirements, index, name)}
-                            </div>
-                          )}
-                        </section>
-                      );
-                    })}
-                  </div>
+                  <DinerSummary
+                    diners={filters.diners}
+                    onEdit={openDinerFilters}
+                    onRemove={removeDietaryFilter}
+                  />
                 ) : allRequirements.length > 0 ? (
                   <div
                     className="active-dietary-list"
                     role="group"
                     aria-label="Remove dietary filters"
                   >
-                    {dietaryChips(allRequirements, -1)}
+                    {allRequirements.map((requirement) => (
+                      <button
+                        key={requirement}
+                        className="chip dietary"
+                        aria-label={`Remove ${requirements[requirement]} filter`}
+                        onClick={() => removeDietaryFilter(-1, requirement)}
+                      >
+                        <span>{requirements[requirement]}</span>
+                        <X size={17} aria-hidden="true" />
+                      </button>
+                    ))}
                   </div>
                 ) : null}
               </section>

@@ -169,57 +169,11 @@ input[type="range"] {
   flex-wrap: wrap;
   gap: 8px;
 }
-.active-dietary-diners {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 10px;
-}
-.active-dietary-diner {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  align-items: center;
-  gap: 6px 10px;
-  padding: 5px 7px 5px 12px;
-  border: 1px solid var(--secondary);
-  border-radius: 12px;
-  background: #f5f9fa;
-}
-.diner-card-heading {
-  overflow-wrap: anywhere;
-}
-.active-dietary-diner h3 {
-  font-size: 14px;
-  font-weight: 700;
-}
-.diner-edit-button {
-  min-height: 44px;
-  padding: 0 11px;
-  gap: 6px;
-  border: 1px solid var(--secondary);
-  border-radius: 9px;
-  background: #ffffff;
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 650;
-}
-.diner-edit-button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: 12px;
-}
-.active-dietary-diner.profile-diner,
-.diner.profile-diner,
-.diner-match.profile-diner {
+.diner.profile-diner {
   --diner-active-background: #dfe4e7;
   background: #eef0f2;
   border-color: #b7c2c9;
 }
-.active-dietary-diner:has(.diner-edit-button:focus),
 .diner[open] {
   border-color: var(--primary);
   background: var(--diner-active-background, var(--primary-soft));
@@ -240,32 +194,6 @@ input[type="range"] {
 }
 .profile-diner-help {
   margin-top: 10px;
-}
-.active-dietary-diner:has(.diner-edit-button:focus-visible) {
-  outline: 2px solid var(--primary);
-  outline-offset: -1px;
-}
-.diner-edit-button:focus-visible {
-  outline-offset: 2px;
-}
-@media (hover: hover) {
-  .active-dietary-diner:has(.diner-edit-button:hover) {
-    border-color: var(--primary);
-  }
-  .diner-edit-button:hover {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: #ffffff;
-  }
-}
-.active-dietary-diner .active-dietary-list,
-.active-dietary-diner > .profile-restrictions,
-.active-dietary-diner > .dietary-empty {
-  grid-column: 1 / -1;
-}
-.active-dietary-diner .chip.dietary {
-  position: relative;
-  z-index: 2;
 }
 .active-dietary-list .chip.dietary {
   min-height: 44px;
@@ -788,6 +716,12 @@ input[type="range"] {
   border-color: #ddeaee;
   border-radius: 22px;
   box-shadow: 0 5px 20px #1b4b5a03;
+}
+.diner-match.profile-diner {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f5f9fa;
 }
 .meal-suggestion {
   background: #ddeaee;
