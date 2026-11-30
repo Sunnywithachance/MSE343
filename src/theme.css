@@ -1498,8 +1498,8 @@ input[type="range"] {
   border-radius: 0;
 }
 .header-inner {
-  padding-left: var(--page-inset);
-  padding-right: var(--page-inset);
+  max-width: none;
+  padding-inline: 3%;
 }
 .discover-page {
   max-width: none;
