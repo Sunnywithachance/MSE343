@@ -1,3 +1,4 @@
+import { useEffect, useState, type CSSProperties } from "react";
 import { MapPin, Navigation, Check, CircleHelp } from "lucide-react";
 import { origins } from "../data/restaurants";
 import type { Origin, Result } from "../types";
@@ -19,9 +20,23 @@ export default function RestaurantMap({
   compact?: boolean;
 }) {
   const location = origins[origin];
+  const [tooltipDismissed, setTooltipDismissed] = useState(false);
+
+  useEffect(() => {
+    const dismissTooltip = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTooltipDismissed(true);
+    };
+    window.addEventListener("keydown", dismissTooltip);
+    return () => window.removeEventListener("keydown", dismissTooltip);
+  }, []);
+
   return (
     <div className={`map-shell ${compact ? "compact" : ""}`}>
-      <div className="map-canvas">
+      <div className="map-caption">
+        <MapPin size={14} />
+        <span>Straight-line distance from {location.name} (km)</span>
+      </div>
+      <div className="map-canvas" data-tooltip-dismissed={tooltipDismissed || undefined}>
         <svg
           className="map-drawing"
           width="100%"
@@ -99,38 +114,35 @@ export default function RestaurantMap({
           <Navigation size={16} />
           <label>{location.name}</label>
         </div>
-        {results.map((result, i) => (
-          <button
-            type="button"
-            key={result.restaurant.id}
-            className={`map-marker ${selected === result.restaurant.id ? "selected" : ""} ${result.status}`}
-            style={xy(result.restaurant.lat, result.restaurant.lng)}
-            aria-label={`Select ${result.restaurant.name}, ${result.status === "full" ? "full match" : "needs information"}`}
-            aria-pressed={selected === result.restaurant.id}
-            onClick={() => onSelect(result.restaurant.id)}
-          >
-            {result.status === "full" ? (
-              <Check size={13} />
-            ) : (
-              <CircleHelp size={13} />
-            )}
-            <span>{i + 1}</span>
-          </button>
-        ))}
+        {results.map(({ restaurant, status, distance }) => {
+          const position = xy(restaurant.lat, restaurant.lng);
+          const distanceLabel = distance.toFixed(1);
+          return (
+            <div
+              key={restaurant.id}
+              className="map-point"
+              style={{ "--pin-x": position.left, "--pin-y": position.top } as CSSProperties}
+              data-near-top={parseFloat(position.top) < 32 || undefined}
+              onMouseEnter={() => setTooltipDismissed(false)}
+            >
+              <button
+                type="button"
+                className={`map-marker ${selected === restaurant.id ? "selected" : ""} ${status}`}
+                aria-label={`Select ${restaurant.name}, ${distanceLabel} km, ${status === "full" ? "full match" : "needs information"}`}
+                aria-pressed={selected === restaurant.id}
+                onFocus={() => setTooltipDismissed(false)}
+                onClick={() => onSelect(restaurant.id)}
+              >
+                {status === "full" ? <Check size={13} /> : <CircleHelp size={13} />}
+                <span>{distanceLabel}<small> km</small></span>
+              </button>
+              <span className="map-marker-tooltip" aria-hidden="true">
+                <span>{restaurant.name}</span>
+              </span>
+            </div>
+          );
+        })}
       </div>
-      <div className="map-caption">
-        <MapPin size={14} />
-        <span>Illustrative map — demo restaurant locations</span>
-      </div>
-      {!compact && (
-        <div className="map-note">
-          <span className="origin-dot" /> Searching near{" "}
-          <strong>{location.name}</strong>
-          <small>
-            Distances are straight-line estimates, not travel times.
-          </small>
-        </div>
-      )}
     </div>
   );
 }

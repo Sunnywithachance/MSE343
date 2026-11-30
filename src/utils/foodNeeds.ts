@@ -1,6 +1,7 @@
 import {
   allergyPresets,
   allergenLabels,
+  halalOptions,
   type Claim,
   type Meal,
   type Requirement,
@@ -10,6 +11,13 @@ export const allergyCaveat =
   "Recorded ingredients and handling notes are not an allergy-safety guarantee. Confirm ingredients and cross-contact precautions directly with the restaurant.";
 export const sugarCaveat =
   "Sugar-conscious is a demo preference of at most 5 g added sugar per recorded main-course portion, with total carbohydrate information available. It is not a diabetes-suitability assessment; carbohydrate needs are individual.";
+
+export function withoutRequirement(list: Requirement[], requirement: Requirement) {
+  return list.filter((key) =>
+    key !== requirement &&
+    !(requirement === "halal" && halalOptions.some((option) => option === key)),
+  );
+}
 export function getRequirementClaim(
   meal: Meal,
   requirement: Requirement,

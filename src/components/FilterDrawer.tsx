@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   UserRound,
   UsersRound,
@@ -7,16 +7,18 @@ import {
   ArrowRight,
   ShieldCheck,
   ChevronDown,
+  Info,
 } from "lucide-react";
-import type { Filters } from "../types";
+import type { Filters, Profile } from "../types";
 import { origins } from "../data/restaurants";
 import {
   defaultFilters,
   filterRestaurants,
   validateFilters,
+  withProfileDiner,
 } from "../utils/engine";
 import { restaurants } from "../data/restaurants";
-import { DietPicker, Modal } from "./shared";
+import { DietPicker, Modal, ProfileRequirements } from "./shared";
 export function EvidenceControls({
   value,
   onChange,
@@ -24,11 +26,45 @@ export function EvidenceControls({
   value: Filters;
   onChange: (f: Filters) => void;
 }) {
+  const helpId = useId();
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  useEffect(() => {
+    if (!helpOpen) return;
+    const dismissHelp = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setHelpOpen(false);
+    };
+    window.addEventListener("keydown", dismissHelp, true);
+    return () => window.removeEventListener("keydown", dismissHelp, true);
+  }, [helpOpen]);
+
   return (
     <>
       <fieldset>
-        <legend>
+        <legend className="evidence-policy-legend">
           <ShieldCheck size={17} /> Evidence policy
+          <span
+            className="evidence-help"
+            onMouseEnter={() => setHelpOpen(true)}
+            onMouseLeave={() => setHelpOpen(false)}
+          >
+            <button
+              type="button"
+              className="evidence-help-button"
+              aria-label="About evidence policy"
+              aria-describedby={helpId}
+              onFocus={() => setHelpOpen(true)}
+              onBlur={() => setHelpOpen(false)}
+              onClick={() => setHelpOpen(true)}
+            >
+              <Info size={17} aria-hidden="true" />
+            </button>
+            <span className="evidence-help-tooltip" id={helpId} role="tooltip" hidden={!helpOpen}>
+              <span>Evidence policy controls which sources can confirm a dietary match. It works alongside Strict or Flexible matching.</span>
+            </span>
+          </span>
         </legend>
         <label className="radio-card">
           <input
@@ -38,8 +74,8 @@ export function EvidenceControls({
             onChange={() => onChange({ ...value, independent: false })}
           />
           <span>
-            <strong>Include restaurant-reported claims</strong>
-            <small>Accept documented evidence and restaurant statements.</small>
+            <strong>Include restaurant reports</strong>
+            <small>Restaurant statements can count toward a full match. This can show more places.</small>
           </span>
         </label>
         <label className="radio-card">
@@ -50,8 +86,8 @@ export function EvidenceControls({
             onChange={() => onChange({ ...value, independent: true })}
           />
           <span>
-            <strong>Independently documented evidence only</strong>
-            <small>Self-reported claims alone cannot be a full match.</small>
+            <strong>Require independent evidence</strong>
+            <small>Only independently documented evidence can confirm a match. Restaurant reports may appear as unconfirmed in Flexible results.</small>
           </span>
         </label>
       </fieldset>
@@ -85,15 +121,19 @@ export function EvidenceControls({
     </>
   );
 }
+export type FilterFocusTarget = number | null;
+
 export default function FilterDrawer({
   applied,
+  profile,
   onApply,
   onClose,
   onSave,
-  focusAllergies = false,
+  focusTarget = null,
 }: {
-  focusAllergies?: boolean;
+  focusTarget?: FilterFocusTarget;
   applied: Filters;
+  profile: Profile;
   onApply: (f: Filters) => void;
   onClose: () => void;
   onSave: (f: Filters) => void;
@@ -101,17 +141,22 @@ export default function FilterDrawer({
   const [draft, setDraft] = useState<Filters>(() => structuredClone(applied));
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const saveHelpId = useId();
+  const personalMode = useRef<HTMLButtonElement>(null);
+  const groupMode = draft.mode === "group";
+  const targetDiner = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (!focusAllergies) return;
+    if (focusTarget === null) return;
     const frame = requestAnimationFrame(() => {
-      const section = document.querySelector("dialog .allergy-picker");
-      const diner = section?.closest<HTMLDetailsElement>("details.diner");
-      if (diner) diner.open = true;
-      section?.scrollIntoView({ block: "start" });
-      section?.querySelector("button")?.focus({ preventScroll: true });
+      const diner = targetDiner.current;
+      if (!diner) return;
+      diner.open = true;
+      const summary = diner.querySelector("summary");
+      summary?.scrollIntoView({ block: "start" });
+      summary?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [focusAllergies]);
+  }, [focusTarget]);
   const patch = (p: Partial<Filters>) => {
     setDraft((d) => ({ ...d, ...p }));
     setSaved(false);
@@ -170,7 +215,9 @@ export default function FilterDrawer({
         </h3>
         <div className="segmented">
           <button
-            className={draft.mode === "personal" ? "active" : ""}
+            ref={personalMode}
+            className={groupMode ? "personal-save-option" : "active"}
+            aria-pressed={!groupMode}
             onClick={() => patch({ mode: "personal" })}
           >
             <UserRound size={17} />
@@ -178,7 +225,11 @@ export default function FilterDrawer({
           </button>
           <button
             className={draft.mode === "group" ? "active" : ""}
-            onClick={() => patch({ mode: "group" })}
+            aria-pressed={groupMode}
+            onClick={() => patch({
+              mode: "group",
+              diners: withProfileDiner(draft.diners, profile),
+            })}
           >
             <UsersRound size={17} />
             Planning for a group
@@ -238,13 +289,20 @@ export default function FilterDrawer({
           />
         ) : (
           draft.diners.map((diner, i) => (
-            <details className="diner" key={i} name="group-diners">
+            <details
+              className={i === 0 ? "diner profile-diner" : "diner"}
+              key={i}
+              name="group-diners"
+              ref={focusTarget === i ? targetDiner : undefined}
+            >
               <summary>
                 <span className="diner-summary-name">
                   {diner.label || `Person ${i + 1}`}
                 </span>
                 <small>
-                  {diner.requirements.length
+                  {i === 0
+                    ? "From your profile"
+                    : diner.requirements.length
                     ? `${diner.requirements.length} selected`
                     : "No specified restrictions"}
                 </small>
@@ -254,40 +312,44 @@ export default function FilterDrawer({
                   aria-hidden="true"
                 />
               </summary>
-              <div className="disclosure-content">
-                <label className="field">
-                  Diner label
-                  <input
-                    maxLength={40}
-                    value={diner.label}
-                    onChange={(e) =>
+              {i === 0 ? (
+                <div className="disclosure-content">
+                  <ProfileRequirements value={diner.requirements} />
+                  <p className="helper profile-diner-help">
+                    Edit your saved restrictions in My profile.
+                  </p>
+                </div>
+              ) : (
+                <div className="disclosure-content">
+                  <label className="field">
+                    Diner label
+                    <input
+                      maxLength={40}
+                      value={diner.label}
+                      onChange={(e) =>
+                        patch({
+                          diners: draft.diners.map((d, j) =>
+                            j === i ? { ...d, label: e.target.value } : d,
+                          ),
+                        })
+                      }
+                    />
+                  </label>
+                  <DietPicker
+                    value={diner.requirements}
+                    onChange={(requirements) =>
                       patch({
                         diners: draft.diners.map((d, j) =>
-                          j === i ? { ...d, label: e.target.value } : d,
+                          j === i ? { ...d, requirements } : d,
                         ),
                       })
                     }
                   />
-                </label>
-                <DietPicker
-                  value={diner.requirements}
-                  onChange={(requirements) =>
-                    patch({
-                      diners: draft.diners.map((d, j) =>
-                        j === i ? { ...d, requirements } : d,
-                      ),
-                    })
-                  }
-                />
-              </div>
+                </div>
+              )}
             </details>
           ))
         )}
-        <div className="callout">
-          Gluten-free options describe menu information. Cross-contact and
-          celiac-safe preparation are unconfirmed; contact the restaurant for
-          clarification.
-        </div>
       </section>
       <section className="filter-section">
         <h3>
@@ -344,7 +406,8 @@ export default function FilterDrawer({
         </p>
         <button
           className="secondary"
-          disabled={draft.mode === "group"}
+          disabled={groupMode}
+          aria-describedby={groupMode ? saveHelpId : undefined}
           onClick={() => {
             onSave(draft);
             setSaved(true);
@@ -352,11 +415,23 @@ export default function FilterDrawer({
         >
           {saved ? "Preferences saved" : "Save preferences"}
         </button>
-        {draft.mode === "group" && (
-          <small>
-            Save personal dietary needs from “Just for me” or your profile.
-            Group needs will not overwrite your profile.
-          </small>
+        {groupMode && (
+          <div className="save-preferences-help" id={saveHelpId}>
+            <p>
+              To save personal preferences, select <strong>Just for me</strong> under Who’s joining?
+              To use your group’s filters, choose <strong>Show matching restaurants</strong>.
+            </p>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                patch({ mode: "personal" });
+                personalMode.current?.focus();
+              }}
+            >
+              Switch to Just for me
+            </button>
+          </div>
         )}
       </section>
     </Modal>

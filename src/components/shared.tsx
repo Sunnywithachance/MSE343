@@ -1,20 +1,20 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import {
   X,
   Check,
   CircleHelp,
   Minus,
   ChevronDown,
-  Leaf,
-  Utensils,
 } from "lucide-react";
 import {
   requirements,
   allergyPresets,
+  dietaryGroups,
+  halalOptions,
   type Requirement,
   type Support,
 } from "../types";
-import { sugarCaveat, allergyCaveat } from "../utils/foodNeeds";
+import { sugarCaveat, allergyCaveat, withoutRequirement } from "../utils/foodNeeds";
 export const provenanceLabel = {
   independent: "Independently documented",
   reported: "Restaurant-reported",
@@ -51,10 +51,7 @@ export function Status({
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-icon">
-        <Utensils size={22} />
-        <Leaf size={13} />
-      </span>
+      <img className="brand-icon" src="/plateful-icon.svg" alt="" />
       <span>
         Plateful
         <span className="brand-sub">Dietary-aware restaurant explorer</span>
@@ -123,14 +120,48 @@ export function Modal({
     </dialog>
   );
 }
-const groups: { name: string; keys: Requirement[] }[] = [
-  { name: "Diet", keys: ["vegetarian", "vegan", "pescatarian", "eggFree"] },
-  { name: "Religious", keys: ["halal", "kosher"] },
-  {
-    name: "Additional considerations",
-    keys: ["glutenFree", "lowSodium", "sugarConscious", "nutrition"],
-  },
-];
+const preparationNotes = {
+  vegetarian:
+    "The demo checks recorded menu and ingredient information. Ask about shared grills, fryers or utensils if those matter to you.",
+  vegan:
+    "The demo checks for a recorded vegan option. Ask about ingredients in sauces and whether cookware is shared.",
+  pescatarian:
+    "The demo checks for a recorded pescatarian option. Ask whether stocks or sauces contain meat ingredients and whether cookware is shared.",
+  eggFree:
+    "This filter checks for egg ingredients in the recorded recipe. Select Egg in the allergy section to also check handling information.",
+  halal:
+    "The demo checks for a recorded halal claim. Use the separate filters for certified halal meat and alcohol-free preparation.",
+  kosher:
+    "Check the meal’s evidence for kosher documentation and whether it covers preparation and equipment.",
+  certifiedHalal:
+    "This filter checks for an independent halal meat certificate in the meal’s evidence.",
+  noAlcohol:
+    "This filter checks whether the recipe and preparation notes exclude alcohol, including in sauces.",
+  glutenFree:
+    "Gluten-free options describe menu information. Cross-contact and celiac-safe preparation are unconfirmed. Ask the restaurant about its preparation methods.",
+  lowSodium:
+    "The demo checks for a recorded lower-sodium option. Ask about added salt, sauces and recipe changes during preparation.",
+  sugarConscious:
+    `${sugarCaveat} Meal evidence shows added sugar, total sugar and total carbohydrate per portion.`,
+  nutrition:
+    "Nutrition information refers to the recorded portion. Changes to ingredients, sauces or serving size can change those figures.",
+} satisfies Partial<Record<Requirement, string>>;
+
+function PreparationGuidance({
+  id,
+  children,
+}: {
+  id: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="preparation-guidance" id={id}>
+      <strong>Ingredients and preparation are separate.</strong>
+      {children}
+    </div>
+  );
+}
+
 export function DietPicker({
   value,
   onChange,
@@ -140,105 +171,159 @@ export function DietPicker({
   onChange: (v: Requirement[]) => void;
   prefix?: string;
 }) {
+  const guidanceId = useId();
   const toggle = (key: Requirement) => {
-    let next = value.includes(key)
-      ? value.filter((x) => x !== key)
-      : [...value, key];
-    if (key === "halal" && !next.includes("halal"))
-      next = next.filter((x) => x !== "certifiedHalal" && x !== "noAlcohol");
-    onChange(next);
+    onChange(value.includes(key) ? withoutRequirement(value, key) : [...value, key]);
   };
   return (
     <div className="diet-picker">
-      {groups.map((g) => (
-        <fieldset key={g.name}>
-          <legend>
-            {prefix}
-            {g.name}
-          </legend>
-          <div className="choices">
-            {g.keys.map((key) => (
-              <button
-                type="button"
-                key={key}
-                className={`choice ${value.includes(key) ? "chosen" : ""}`}
-                aria-pressed={value.includes(key)}
-                onClick={() => toggle(key)}
-              >
-                {value.includes(key) && <Check size={14} />}
-                {requirements[key]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      <fieldset className="allergy-picker">
-        <legend>Allergies & ingredients to avoid</legend>
-        <p className="helper">
-          Choose allergens for this diner. We check the same meal for every
-          selected need.
-        </p>
-        <div className="choices">
-          {allergyPresets.map((p) => (
+      {dietaryGroups.map(({ name, keys }) => {
+        const showHalalOptions = name === "Religious" && value.includes("halal");
+        const availableKeys = showHalalOptions ? [...keys, ...halalOptions] : keys;
+        const selected = availableKeys.filter((key) => value.includes(key));
+        const groupGuidanceId = `${guidanceId}-${keys[0]}`;
+        return (
+          <fieldset
+            key={name}
+            aria-describedby={selected.length ? groupGuidanceId : undefined}
+          >
+            <legend>
+              {prefix}
+              {name}
+            </legend>
+            <div className="choices">
+              {keys.map((key) => (
+                <button
+                  type="button"
+                  key={key}
+                  className={`choice ${value.includes(key) ? "chosen" : ""}`}
+                  aria-pressed={value.includes(key)}
+                  onClick={() => toggle(key)}
+                >
+                  {value.includes(key) && <Check size={14} />}
+                  {requirements[key]}
+                </button>
+              ))}
+            </div>
+            {showHalalOptions && (
+              <fieldset className="halal-options">
+                <legend>Halal-specific considerations</legend>
+                {halalOptions.map((key) => (
+                  <label className="check-row" key={key}>
+                    <input
+                      type="checkbox"
+                      checked={value.includes(key)}
+                      onChange={() => toggle(key)}
+                    />
+                    <span>{requirements[key]}</span>
+                  </label>
+                ))}
+                <small>
+                  Meat certification and alcohol-free preparation are separate
+                  requirements.
+                </small>
+              </fieldset>
+            )}
+            {selected.length > 0 && (
+              <PreparationGuidance id={groupGuidanceId}>
+                {selected.map((key) => (
+                  <p key={key}>
+                    <b>{requirements[key]}.</b> {preparationNotes[key]}
+                  </p>
+                ))}
+              </PreparationGuidance>
+            )}
+          </fieldset>
+        );
+      })}
+      <AllergyPicker value={value} onChange={onChange} />
+    </div>
+  );
+}
+export function AllergyPicker({
+  value,
+  onChange,
+}: {
+  value: Requirement[];
+  onChange: (value: Requirement[]) => void;
+}) {
+  const allergyGuidanceId = useId();
+  const selectedPresets = allergyPresets.filter(({ key }) => value.includes(key));
+  const choices = allergyPresets.map((preset) => ({
+    ...preset,
+    coveredBy: selectedPresets.find(
+      (selected) =>
+        selected.allergens.length > preset.allergens.length &&
+        preset.allergens.every((allergen) => selected.allergens.includes(allergen)),
+    ),
+  }));
+  return (
+    <fieldset
+      className="allergy-picker"
+      aria-describedby={selectedPresets.length ? allergyGuidanceId : undefined}
+    >
+      <legend>Allergies & ingredients to avoid</legend>
+      <p className="helper">
+        Choose allergens to avoid. We check the same meal for every
+        selected need.
+      </p>
+      <div className="choices">
+        {choices.map(({ key, label, coveredBy }) => {
+          const selected = value.includes(key);
+          const pressed = selected || Boolean(coveredBy);
+          return (
             <button
               type="button"
-              key={p.key}
-              className={`choice ${value.includes(p.key) ? "chosen" : ""}`}
-              aria-pressed={value.includes(p.key)}
-              onClick={() => toggle(p.key)}
+              key={key}
+              className={`choice ${pressed ? "chosen" : ""}`}
+              aria-pressed={pressed}
+              aria-disabled={coveredBy ? true : undefined}
+              title={coveredBy ? `Included in ${coveredBy.label}` : undefined}
+              onClick={() => {
+                if (coveredBy) return;
+                onChange(selected ? value.filter((item) => item !== key) : [...value, key]);
+              }}
             >
-              {value.includes(p.key) && <Check size={14} />}
-              {p.label}
+              {pressed && <Check size={14} aria-hidden="true" />}
+              {label}
+              {coveredBy && (
+                <small className="allergy-coverage">
+                  Included<span className="sr-only"> in {coveredBy.label}</span>
+                </small>
+              )}
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+      <p className="helper">
+        All nuts includes peanuts and all tree nuts. Sesame is separate.
+        The Egg filter checks ingredients and handling information.
+      </p>
+      {choices.some(({ coveredBy }) => coveredBy) && (
         <p className="helper">
-          All nuts includes peanuts and all tree nuts. Sesame is separate.
-          Egg-free under Diet checks ingredients; Egg here also checks handling
-          information.
+          To remove an option marked Included, turn off the broader filter first.
         </p>
-        {allergyPresets.some((p) => value.includes(p.key)) && (
-          <div className="allergy-guidance">
-            <strong>Ingredients and preparation are separate.</strong>
-            <p>
-              Strict needs recorded ingredient exclusions and documented
-              handling. Flexible can include unconfirmed handling, clearly
-              marked. Known-containing meals never qualify.
-            </p>
-            <small>{allergyCaveat}</small>
-          </div>
-        )}
-      </fieldset>
-      {value.includes("sugarConscious") && (
-        <div className="nutrition-guidance">
-          <strong>Sugar-conscious, with context</strong>
-          <p>{sugarCaveat}</p>
-          <small>
-            We show added sugar, total sugar and total carbohydrate per portion.
-            No meal is labeled diabetes-safe.
-          </small>
-        </div>
       )}
-      {value.includes("halal") && (
-        <fieldset className="halal-options">
-          <legend>Halal-specific considerations</legend>
-          {(["certifiedHalal", "noAlcohol"] as Requirement[]).map((key) => (
-            <label className="check-row" key={key}>
-              <input
-                type="checkbox"
-                checked={value.includes(key)}
-                onChange={() => toggle(key)}
-              />
-              <span>{requirements[key]}</span>
-            </label>
-          ))}
-          <small>
-            Meat certification and alcohol-free preparation are separate
-            requirements.
-          </small>
-        </fieldset>
+      {selectedPresets.length > 0 && (
+        <PreparationGuidance id={allergyGuidanceId}>
+          <p>
+            Strict needs recorded ingredient exclusions and documented
+            handling. Flexible can include unconfirmed handling, clearly
+            marked. Known-containing meals never qualify.
+          </p>
+          <small>{allergyCaveat}</small>
+        </PreparationGuidance>
       )}
-    </div>
+    </fieldset>
+  );
+}
+export function ProfileRequirements({ value }: { value: Requirement[] }) {
+  return value.length ? (
+    <ul className="profile-restrictions" role="list">
+      {value.map((requirement) => <li key={requirement}>{requirements[requirement]}</li>)}
+    </ul>
+  ) : (
+    <p className="dietary-empty">No restrictions saved</p>
   );
 }
 export function Disclosure({
@@ -272,12 +357,19 @@ export function FoodArt({
     curry: "curry",
     noodles: "pasta",
     plate: "mezze",
+    chinese: "demo-wok",
+    japanese: "demo-sushi",
+    korean: "demo-bibimbap",
+    pizza: "demo-pizza",
+    burger: "demo-burger",
+    cafe: "demo-coffee",
+    "bubble-tea": "demo-bubble-tea",
   };
   return (
     <img
       className="food-art food-photo"
       src={`/images/${photos[kind] || "harvest-bowl"}.jpg`}
-      alt={`Illustrative stock photo of ${label}; not an actual restaurant meal`}
+      alt={`Illustrative image of ${label}`}
       loading="lazy"
       style={{ backgroundColor: color }}
     />

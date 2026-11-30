@@ -33,7 +33,7 @@ The app starts in discovery. Open **My profile** to save personal preferences; p
 
 ## Matching rules and demo data
 
-Exactly ten fictional restaurants live in `src/data/restaurants.ts`, with three to six menu items each. The data includes main-versus-side distinction, explicit per-meal support and provenance, ingredients, preparation notes, prices, capacity, coordinates, dates, and fictional certification records. No dietary suitability is inferred from ingredient keywords.
+Twenty demo restaurants live in `src/data/restaurants.ts`, with three to six menu items each. The Tim Hortons entry uses a simulated location, menu and dietary records. The data includes main-versus-side distinction, explicit per-meal support and provenance, ingredients, preparation notes, prices, capacity, coordinates, dates, and fictional certification records. No dietary suitability is inferred from ingredient keywords.
 
 `src/utils/engine.ts` contains the pure matching, filtering, validation, distance and cost functions:
 
@@ -45,7 +45,7 @@ Exactly ten fictional restaurants live in `src/data/restaurants.ts`, with three 
 - **Search:** restaurant and cuisine text match the establishment; menu text must match a main-course option compatible with the selected requirements. Query, distance, capacity and evidence constraints work together. All filtering is computed from records, with no scenario-specific result lists.
 - **Distance:** deterministic Haversine distance from University of Waterloo, Uptown Waterloo or Downtown Kitchener. Changing origin recalculates distances; display rounds to 0.1 km, filtering uses the unrounded value. Map geography is schematic and distances are straight-line, not driving distances.
 - **Cost:** conservative estimated menu cost = top of restaurant price range × number of diners. Prices are informational only and never exclude restaurants. The summary also shows the restaurant's range × party size. This is a venue-level estimate, not a quote for a selected meal. Tax, gratuity, drinks and extras are excluded. Estimates do not establish suitable meals where evidence is unresolved.
-- **Defaults:** personal mode, no requirements, restaurant-reported evidence accepted, Strict, University of Waterloo, 5 km, nearest first. A new group draft starts with six diners. An unrestricted 20 km search displays all ten records.
+- **Defaults:** personal mode, no requirements, restaurant-reported evidence accepted, Strict, University of Waterloo, 5 km, nearest first. A new group draft starts with six diners. An unrestricted 20 km search displays all twenty records.
 
 For compatibility with earlier prototype sessions, the internal storage keys retain the `dare-` prefix. LocalStorage stores only explicitly saved personal preferences (`dare-profile`), shortlist IDs (`dare-shortlist`) and up to five recent searches (`dare-recent`). No personal identity is collected. Search results and filters remain in React state during navigation. If storage is unavailable, the app remains usable for the session and displays feedback.
 
@@ -75,7 +75,7 @@ For compatibility with earlier prototype sessions, the internal storage keys ret
 3. Keep University of Waterloo, 5 km. Strict mode works; the independently documented policy also works for the fixture.
 4. Apply. **Cedar & Olive** qualifies with capacity 24 and a conservative six-person menu estimate of **$210** ($108–$210 range).
 5. Open the details to compare each diner's suitable meals and sources. The gluten-free caveat remains explicit: this does not establish celiac-safe preparation.
-6. Save the restaurant. Open **Shortlist** to compare and share/copy the summary to Teams or email.
+6. Save the restaurant. Open **Saved** to compare and share/copy the summary to Teams or email.
 7. Increase the party size beyond stated capacity to observe exclusion. Broaden the search and save other venues to compare; saved venues that fail current filters are labeled accordingly.
 
 ### Yousuf's halal investigation
@@ -102,7 +102,7 @@ The map is an illustrative coordinate-based local map, not a navigation service.
 
 ## Tests
 
-`src/tests/filtering.test.ts` covers dataset consistency, all-ten unrestricted results, single and combined diets, personal AND logic, separate group meals, Strict/Flexible, unknown and partial support, self-report vs independent policy, certification requirements, Haversine distances, origin changes, price-independent results, capacity, combined text/diet searches, zero results, ordering, default reset, profile separation, shortlist persistence, malformed storage, input validation and draft isolation.
+`src/tests/filtering.test.ts` covers dataset consistency, unrestricted results, single and combined diets, personal AND logic, separate group meals, Strict/Flexible, unknown and partial support, self-report vs independent policy, certification requirements, Haversine distances, origin changes, price-independent results, capacity, combined text/diet searches, zero results, ordering, default reset, profile separation, shortlist persistence, malformed storage, input validation and draft isolation.
 
 Run `npm test` and `npm run build` before deployment.
 
@@ -128,7 +128,7 @@ The top combines a cream brand header, centered introduction, search field and a
 
 ## Allergies, egg-free and sugar-conscious workflow
 
-Open **Allergies** in the quick categories, or use **Filters / My profile**. The allergy entry jumps directly to the preset controls. Choose Sesame, Peanuts, Walnuts, Almonds, Cashews, All tree nuts, All nuts, Egg, Milk, Soy, Wheat, Fish or Shellfish. All nuts covers peanuts and tree nuts (including a record for other tree nuts); sesame is separate. Each preset can also be assigned to a different group diner. Apply, inspect restaurant-specific evidence, revise filters, or explicitly save personal preferences. Active chips, map markers, shortlist comparisons and sharing use the same computed results.
+Open **Allergy filters** for personal searches, **Edit group filters** to set allergies per diner, or **My profile** to save personal preferences. Choose Sesame, Peanuts, Walnuts, Almonds, Cashews, All tree nuts, All nuts, Egg, Milk, Soy, Wheat, Fish or Shellfish. All nuts covers peanuts and tree nuts (including a record for other tree nuts); sesame is separate. Apply, inspect restaurant-specific evidence, revise filters, or explicitly save personal preferences. Active chips, map markers, Saved list comparisons and sharing use the same computed results.
 
 The **Egg-free ingredients** dietary preference checks recipe ingredients only. The **Egg** allergy preset additionally evaluates preparation/handling evidence. This distinction is deliberate; ingredient exclusions alone do not confirm cross-contact precautions.
 

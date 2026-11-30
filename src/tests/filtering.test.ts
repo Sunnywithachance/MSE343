@@ -42,9 +42,11 @@ const betty = (): Filters =>
     ],
   });
 describe("structured dataset", () => {
-  it("has exactly ten unique fictional restaurants and 3–6 menu entries each", () => {
-    expect(restaurants).toHaveLength(10);
-    expect(new Set(restaurants.map((r) => r.id)).size).toBe(10);
+  it("has twenty unique demo restaurants and 3–6 menu entries each", () => {
+    expect(restaurants).toHaveLength(20);
+    expect(new Set(restaurants.map((r) => r.id)).size).toBe(restaurants.length);
+    const mealIds = restaurants.flatMap((restaurant) => restaurant.meals.map((meal) => meal.id));
+    expect(new Set(mealIds).size).toBe(mealIds.length);
     for (const r of restaurants) {
       expect(r.meals.length).toBeGreaterThanOrEqual(3);
       expect(r.meals.length).toBeLessThanOrEqual(6);
@@ -74,8 +76,22 @@ describe("structured dataset", () => {
   });
 });
 describe("personal matching", () => {
-  it("shows all ten restaurants without restrictive filters", () =>
-    expect(ids(base())).toHaveLength(10));
+  it("shows all twenty restaurants without restrictive filters", () =>
+    expect(ids(base())).toHaveLength(20));
+  it("shows the ten new demo places in the default 5 km search", () => {
+    expect(ids(defaultFilters())).toEqual(expect.arrayContaining([
+      "magnolia-wok",
+      "maple-maki",
+      "han-rice",
+      "meadow-pasta",
+      "vicolo-pasta",
+      "brickline-pizza",
+      "parkway-burger",
+      "crossroads-burger",
+      "tim-hortons-demo",
+      "pearl-station",
+    ]));
+  });
   it("filters for one diet", () => {
     const found = ids(base({ requirements: ["vegetarian"] }));
     expect(found).toContain("green");
@@ -243,7 +259,9 @@ describe("geography, search and sorting", () => {
   });
   it("supports restaurant and cuisine queries", () => {
     expect(ids(base({ query: "Saffron House" }))).toEqual(["saffron"]);
-    expect(ids(base({ query: "Italian" }))).toEqual(["sunset"]);
+    expect(ids(base({ query: "Italian" }))).toEqual([
+      "meadow-pasta", "vicolo-pasta", "sunset",
+    ]);
   });
   it("has an understandable zero-results combination", () =>
     expect(
@@ -258,7 +276,7 @@ describe("geography, search and sorting", () => {
     const nearest = filterRestaurants(restaurants, base());
     expect(nearest[0].restaurant.id).toBe("garden");
     const price = filterRestaurants(restaurants, base({ sort: "price" }));
-    expect(price[0].restaurant.id).toBe("garden");
+    expect(price[0].restaurant.id).toBe("tim-hortons-demo");
     for (let i = 1; i < price.length; i++)
       expect(price[i].restaurant.price[1]).toBeGreaterThanOrEqual(
         price[i - 1].restaurant.price[1],

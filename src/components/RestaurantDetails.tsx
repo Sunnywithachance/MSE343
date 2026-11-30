@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   ArrowLeft,
-  Bookmark,
+  Heart,
   MapPin,
   Phone,
   ShieldCheck,
@@ -29,12 +29,14 @@ export default function RestaurantDetails({
   result,
   filters,
   saved,
+  backLabel,
   onBack,
   onSave,
 }: {
   result: Result;
   filters: Filters;
   saved: boolean;
+  backLabel: string;
   onBack: () => void;
   onSave: () => void;
 }) {
@@ -60,10 +62,14 @@ export default function RestaurantDetails({
     );
   };
   return (
-    <main className="detail-page">
+    <main
+      className="detail-page"
+      aria-labelledby="restaurant-title"
+      tabIndex={-1}
+    >
       <button className="text-button back" onClick={onBack}>
         <ArrowLeft size={18} />
-        Back to results
+        {backLabel}
       </button>
       <div className="detail-map-mobile">
         <RestaurantMap
@@ -77,7 +83,7 @@ export default function RestaurantDetails({
       <div className="detail-hero">
         <div>
           <span className="eyebrow">A CLOSER LOOK</span>
-          <h1>{r.name}</h1>
+          <h1 id="restaurant-title">{r.name}</h1>
           <p>{r.description}</p>
           <p className="restaurant-meta">
             {r.cuisine} · <MapPin size={14} />
@@ -90,14 +96,14 @@ export default function RestaurantDetails({
               View dietary evidence
             </button>
             <button className="secondary" onClick={onSave}>
-              <Bookmark size={17} fill={saved ? "currentColor" : "none"} />
-              {saved ? "Saved to shortlist" : "Save to shortlist"}
+              <Heart size={17} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+              {saved ? "Remove from Saved list" : "Add to Saved list"}
             </button>
           </div>
         </div>
         <div className="detail-food">
           <FoodArt kind={r.art} color={r.color} label={r.cuisine + " meal"} />
-          <span>Illustrative stock photo</span>
+          <span>Illustrative food image</span>
         </div>
       </div>
       <div className="detail-grid">
@@ -123,7 +129,10 @@ export default function RestaurantDetails({
               </p>
             ))}
             {compatibility.diners.map((d, i) => (
-              <div className="diner-match" key={i}>
+              <div
+                className={filters.mode === "group" && i === 0 ? "diner-match profile-diner" : "diner-match"}
+                key={i}
+              >
                 <h3>{d.diner.label || `Person ${i + 1}`}</h3>
                 {d.requirements.length ? (
                   d.requirements.map((x) => (
@@ -161,8 +170,8 @@ export default function RestaurantDetails({
             <div className="prototype-note">
               <ShieldCheck size={18} />
               <span>
-                Simulated evidence for academic prototype use. Every restaurant
-                and document is fictional.
+                Restaurant listings and dietary evidence are simulated for this
+                academic prototype.
               </span>
             </div>
             {keys.map((key) => {

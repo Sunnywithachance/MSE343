@@ -191,6 +191,12 @@ export function applyProfile(f: Filters, p: Profile): Filters {
     independent: p.independent,
   };
 }
+export function withProfileDiner(diners: Diner[], profile: Profile): Diner[] {
+  return [
+    { label: "Me", requirements: [...profile.requirements] },
+    ...diners.slice(1),
+  ];
+}
 export function validateFilters(f: Filters): string | null {
   if (f.diners.length < 1 || f.diners.length > 20)
     return "Choose between 1 and 20 diners.";

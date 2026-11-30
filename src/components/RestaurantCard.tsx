@@ -1,27 +1,21 @@
-import { Heart, ArrowUpRight, MapPin, Check, CircleHelp } from "lucide-react";
-import { requirements, isAllergyRequirement, type Result } from "../types";
-import { FoodArt, Status, provenanceLabel } from "./shared";
+import type { MouseEvent } from "react";
+import { ArrowUpRight, Check, CircleHelp, Heart, Star } from "lucide-react";
+import { requirements, type Result } from "../types";
+import { FoodArt, Status, provenanceLabel, statusLabel } from "./shared";
 export default function RestaurantCard({
   result,
-  index,
   saved,
   selected,
   onSave,
   onOpen,
-  onSelect,
 }: {
   result: Result;
-  index: number;
   saved: boolean;
   selected: boolean;
   onSave: () => void;
-  onOpen: () => void;
-  onSelect: () => void;
+  onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const r = result.restaurant;
-  const hasAllergies = result.diners.some((d) =>
-    d.diner.requirements.some(isAllergyRequirement),
-  );
   const sugarMeal = result.diners.find((d) =>
     d.diner.requirements.includes("sugarConscious"),
   )?.bestMeal;
@@ -35,78 +29,58 @@ export default function RestaurantCard({
   const fullMains = new Set(
     result.diners.flatMap((d) => d.meals.map((m) => m.id)),
   ).size;
+  const vegetarianMains = r.meals.filter(
+    (meal) => meal.main && meal.claims.vegetarian.support === "supported",
+  ).length;
   return (
     <article
       id={`card-${r.id}`}
       className={`restaurant-card ${selected ? "selected" : ""}`}
-      onMouseEnter={onSelect}
+      aria-current={selected || undefined}
     >
       <div className="card-visual">
         <FoodArt kind={r.art} color={r.color} label={r.cuisine + " food"} />
-        <span className="card-map-index">{index + 1}</span>
+        <span className={`match-badge ${result.status}`}>
+          {result.status === "full" ? <Check size={13} aria-hidden="true" /> : <CircleHelp size={13} aria-hidden="true" />}
+          {result.status === "full" ? "Full match" : "Needs information"}
+        </span>
         <button
+          type="button"
           className={`save-button ${saved ? "saved" : ""}`}
           onClick={onSave}
-          aria-label={`${saved ? "Remove" : "Save"} ${r.name} ${saved ? "from" : "to"} shortlist`}
+          aria-label={`${saved ? "Remove" : "Save"} ${r.name} ${saved ? "from" : "to"} your Saved list`}
           aria-pressed={saved}
         >
-          <Heart size={18} fill={saved ? "currentColor" : "none"} />
+          <Heart size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
         </button>
-        <span className="illustration-label">Sample photo</span>
       </div>
       <div className="card-content">
-        <div className="card-title-row">
-          <h3>
-            <button onClick={onOpen}>{r.name}</button>
-          </h3>
-          <span className={`match-badge ${result.status}`}>
-            {result.status === "full" ? (
-              <Check size={13} />
-            ) : (
-              <CircleHelp size={13} />
-            )}
-            {result.status === "full" ? "Full match" : "Needs information"}
-          </span>
-        </div>
+        <h3>{r.name}</h3>
         <p className="restaurant-meta">
-          {r.cuisine}
-          <span>·</span>
-          <MapPin size={12} />
-          {result.distance.toFixed(1)} km<span>·</span>${r.price[0]}–$
-          {r.price[1]} <small>/ person</small>
+          <span className="card-rating" aria-label={`Demo rating ${r.rating.toFixed(1)} out of 5`}>
+            <Star size={12} fill="currentColor" aria-hidden="true" />
+            {r.rating.toFixed(1)}
+          </span>
+          <span aria-hidden="true">·</span> {result.distance.toFixed(1)} km
+          <span aria-hidden="true">·</span> {r.cuisine}
         </p>
-        <div className="card-diet-details">
-          {relevant.length ? (
-            relevant.map((item) => (
-              <div key={item.requirement}>
-                <Status status={item.support}>
+        {relevant.length > 0 ? (
+          <div className="card-diet-details">
+            {relevant.map((item) => (
+              <Status status={item.support} key={item.requirement}>
+                <span>
                   {requirements[item.requirement]}
-                </Status>
-                <small>{provenanceLabel[item.claim.provenance]}</small>
-              </div>
-            ))
-          ) : (
-            <>
-              <span className="plain-diet">
-                <Check size={13} />
-                {
-                  r.meals.filter(
-                    (m) =>
-                      m.main && m.claims.vegetarian.support === "supported",
-                  ).length
-                }{" "}
-                vegetarian main courses
-              </span>
-              <small>Explore menu-level evidence</small>
-            </>
-          )}
-        </div>
-        {hasAllergies && (
-          <p className="card-allergy-note">
-            Allergy information only. Confirm ingredients and cross-contact with
-            the restaurant.
-          </p>
+                  <span className="sr-only"> · {statusLabel[item.support]} · {provenanceLabel[item.claim.provenance]}</span>
+                </span>
+              </Status>
+            ))}
+          </div>
+        ) : vegetarianMains > 0 && (
+          <div className="card-diet-details">
+            <Status status="supported">Vegetarian options</Status>
+          </div>
         )}
+        <p className="card-description">{r.description}</p>
         {sugarMeal?.nutritionFacts && (
           <p className="card-nutrition-note">
             {sugarMeal.nutritionFacts.addedSugars} g added sugar ·{" "}
@@ -115,25 +89,28 @@ export default function RestaurantCard({
             <small>Per demo portion of {sugarMeal.name}</small>
           </p>
         )}
-        <div className="card-bottom">
-          <span>
+        <div className="card-match-summary">
+          <p>
             {result.total
               ? `${result.supported} of ${result.total} requirements supported`
-              : `${fullMains} main-course options`}
-            {result.total > 0 && (
-              <small>
-                {fullMains
-                  ? `${fullMains} supported main-course options`
-                  : "No fully supported main course confirmed"}
-              </small>
-            )}
-            {result.diners.length > 1 && (
-              <small>Group menu estimate: ${result.estimate}</small>
-            )}
-          </span>
-          <button className="details-button" onClick={onOpen}>
+              : `${fullMains} main-course ${fullMains === 1 ? "option" : "options"}`}
+            {result.total > 0 && (fullMains > 0
+              ? ` · ${fullMains} supported ${fullMains === 1 ? "main" : "mains"}`
+              : " · No fully supported main confirmed")}
+          </p>
+          {result.diners.length > 1 && <p>Group menu estimate ${result.estimate}</p>}
+        </div>
+        <div className="card-bottom">
+          <span className="card-price">${r.price[0]}–${r.price[1]} <small>/ person</small></span>
+          <button
+            type="button"
+            id={`restaurant-details-${r.id}`}
+            className="details-button"
+            aria-label={`View details for ${r.name}`}
+            onClick={onOpen}
+          >
             View details
-            <ArrowUpRight size={16} />
+            <ArrowUpRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

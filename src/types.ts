@@ -26,6 +26,15 @@ export const requirements = {
   avoidShellfish: "Shellfish allergy",
 } as const;
 export type Requirement = keyof typeof requirements;
+export const dietaryGroups = [
+  { name: "Diet", keys: ["vegetarian", "vegan", "pescatarian", "eggFree"] },
+  { name: "Religious", keys: ["halal", "kosher"] },
+  {
+    name: "Additional considerations",
+    keys: ["glutenFree", "lowSodium", "sugarConscious", "nutrition"],
+  },
+] as const satisfies readonly { name: string; keys: readonly Requirement[] }[];
+export const halalOptions = ["certifiedHalal", "noAlcohol"] as const;
 export type Support = "supported" | "partial" | "unknown" | "unsupported";
 export type Provenance = "independent" | "reported" | "unknown";
 export interface Claim {

@@ -150,19 +150,7 @@ em {
 .brand-icon {
   width: 46px;
   height: 46px;
-  border-radius: 14px;
-  background: var(--teal);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-.brand-icon > svg:last-child {
-  position: absolute;
-  top: 8px;
-  right: 6px;
-  background: var(--teal);
+  flex-shrink: 0;
 }
 .brand-sub {
   display: block;
@@ -222,13 +210,6 @@ nav {
   padding: 0 48px;
   margin: 0 auto;
 }
-.intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 38px 0 28px;
-  gap: 20px;
-}
 .eyebrow {
   font-size: 10px;
   font-weight: 700;
@@ -244,26 +225,6 @@ nav {
   height: 5px;
   background: #7e9d68;
   border-radius: 50%;
-}
-.intro h1 {
-  margin-bottom: 10px;
-}
-.intro > div > p:last-child {
-  color: var(--muted);
-  font-size: 15px;
-}
-.intro-note {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: #688068;
-  font-size: 12px;
-  line-height: 1.7;
-  padding: 14px 22px;
-  border-left: 1px solid #dce2d4;
-}
-.intro-note strong {
-  color: var(--dark);
 }
 .search-area {
   position: relative;
@@ -340,15 +301,7 @@ nav {
   margin-top: 14px;
   min-height: 29px;
 }
-.filter-caption {
-  font-size: 9px;
-  letter-spacing: 1.1px;
-  color: #839087;
-  margin-right: 6px;
-  font-weight: 650;
-}
-.chip,
-.quiet-chip {
+.chip {
   border: 1px solid #dde2d5;
   border-radius: 6px;
   background: #edf0e7;
@@ -364,11 +317,6 @@ nav {
 }
 .chip:hover {
   background: #dce7de;
-}
-.quiet-chip {
-  background: transparent;
-  color: var(--muted);
-  border-style: dashed;
 }
 .reset-all {
   margin-left: auto !important;
@@ -430,8 +378,10 @@ nav {
   border-right: 1.5px solid #559282;
   border-bottom: 1.5px solid #559282;
 }
-.map-marker.selected,
 .map-marker:hover {
+  z-index: 4;
+}
+.map-marker.selected {
   background: var(--teal);
   border-color: var(--teal);
   color: white;
@@ -484,105 +434,6 @@ nav {
   border-top: 1px solid #e2e6db;
   background: #f9faf5;
 }
-.map-note {
-  margin: 0;
-  background: #fff;
-  padding: 16px 18px;
-  font-size: 11px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.map-note strong {
-  color: var(--dark);
-}
-.map-note small {
-  display: block;
-  flex-basis: 100%;
-  font-size: 10px;
-  margin-left: 14px;
-}
-.origin-dot {
-  width: 7px;
-  height: 7px;
-  display: inline-block;
-  background: var(--teal);
-  border-radius: 50%;
-}
-.trust-note {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin: 20px 5px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.trust-note strong {
-  font-size: 11px;
-  color: var(--dark);
-}
-.trust-icon {
-  background: #e6ecdf;
-  border-radius: 50%;
-  width: 35px;
-  height: 35px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #68865e;
-  flex-shrink: 0;
-}
-.results-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 1px 0 14px;
-}
-.results-heading .eyebrow {
-  font-size: 8px;
-  margin-bottom: 5px;
-  letter-spacing: 1.5px;
-}
-.results-heading h2 {
-  font-size: 23px;
-}
-.results-heading p:last-child {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 3px;
-}
-.sort-label {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  align-items: flex-end;
-  font-size: 10px;
-  color: var(--muted);
-}
-.sort-label select {
-  border: 1px solid var(--line);
-  padding: 7px 5px;
-  border-radius: 6px;
-  background: #fff;
-  color: var(--dark);
-  font-size: 11px;
-  max-width: 145px;
-}
-.match-legend {
-  display: flex;
-  gap: 8px 13px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding: 10px 0 14px;
-  font-size: 9px;
-  color: #7a8278;
-}
-.match-legend span:first-child {
-  color: #3a7563;
-}
 .restaurant-card {
   background: white;
   border: 1px solid #e1e5da;
@@ -621,20 +472,6 @@ nav {
   inset: 0;
   object-fit: cover;
 }
-.card-map-index {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  display: grid;
-  place-items: center;
-  background: #fffffff2;
-  color: var(--dark);
-  width: 23px;
-  height: 23px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 650;
-}
 .save-button {
   position: absolute;
   right: 8px;
@@ -649,39 +486,10 @@ nav {
   background: var(--teal);
   color: white;
 }
-.illustration-label {
-  position: absolute;
-  bottom: 7px;
-  left: 8px;
-  color: #234a45a8;
-  font-size: 8px;
-  background: #ffffff82;
-  padding: 1px 4px;
-  border-radius: 3px;
-}
 .card-content {
   flex: 1;
   min-width: 0;
   padding: 16px 17px 12px;
-}
-.card-title-row {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-  position: relative;
-}
-.card-title-row h3 {
-  font-size: 17px;
-  letter-spacing: -0.4px;
-}
-.card-title-row h3 button {
-  padding: 0;
-  text-align: left;
-  justify-content: flex-start;
-}
-.card-title-row h3 button:hover {
-  color: var(--teal);
 }
 .match-badge {
   display: inline-flex;
@@ -733,13 +541,6 @@ nav {
 .card-diet-details small {
   font-size: 8px;
   color: #7d8981;
-}
-.plain-diet {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  color: #43715c;
-  margin-bottom: 3px;
 }
 .status {
   display: inline-flex;
@@ -794,20 +595,6 @@ nav {
   color: #879084;
   text-align: center;
   padding: 10px 16px 24px;
-}
-.uncertain-heading {
-  display: flex;
-  gap: 10px;
-  background: #fff3df;
-  padding: 13px;
-  border: 1px solid #eedec1;
-  border-radius: 9px;
-  margin: 10px 0 15px;
-  color: #996721;
-}
-.uncertain-heading p {
-  font-size: 11px;
-  margin-top: 3px;
 }
 .site-footer {
   max-width: 1344px;
@@ -1677,11 +1464,6 @@ fieldset > small {
   padding-bottom: 0;
 }
 @media (min-width: 1350px) {
-  .card-title-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
   .card-visual {
     width: 154px;
   }
@@ -1690,9 +1472,6 @@ fieldset > small {
   }
   .restaurant-card {
     min-height: 190px;
-  }
-  .card-title-row h3 {
-    font-size: 18px;
   }
   .card-diet-details small {
     font-size: 9px;
@@ -1724,9 +1503,6 @@ fieldset > small {
   .card-content {
     padding: 13px;
   }
-  .card-title-row h3 {
-    font-size: 15px;
-  }
   .card-diet-details > div {
     flex-direction: column;
     align-items: flex-start;
@@ -1736,12 +1512,6 @@ fieldset > small {
   }
   .map-canvas {
     height: 560px;
-  }
-  .intro h1 {
-    font-size: 37px;
-  }
-  .intro-note {
-    padding-right: 0;
   }
   .site-footer {
     margin-left: 28px;
@@ -1763,12 +1533,6 @@ fieldset > small {
   }
 }
 @media (max-width: 800px) {
-  .intro {
-    padding: 30px 0 24px;
-  }
-  .intro-note {
-    display: none;
-  }
   .search-location,
   .search-divider {
     display: none;
@@ -1783,23 +1547,8 @@ fieldset > small {
   .map-canvas {
     height: 300px;
   }
-  .map-note {
-    padding: 12px 16px;
-  }
-  .trust-note {
-    display: none;
-  }
   .card-visual {
     width: 150px;
-  }
-  .card-title-row h3 {
-    font-size: 19px;
-  }
-  .card-title-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
   }
   .card-content {
     padding: 17px 18px;
@@ -1821,12 +1570,6 @@ fieldset > small {
   }
   .details-button {
     font-size: 12px;
-  }
-  .results-heading h2 {
-    font-size: 25px;
-  }
-  .match-legend {
-    font-size: 10px;
   }
   .restaurant-meta {
     font-size: 11px;
@@ -1890,15 +1633,6 @@ fieldset > small {
   .brand-icon {
     width: 36px;
     height: 36px;
-    border-radius: 11px;
-  }
-  .brand-icon > svg:first-child {
-    width: 19px;
-  }
-  .brand-icon > svg:last-child {
-    width: 10px;
-    right: 4px;
-    top: 5px;
   }
   nav {
     gap: 16px;
@@ -1921,22 +1655,6 @@ fieldset > small {
   }
   .profile-nav span {
     display: none;
-  }
-  .intro {
-    padding: 27px 0 22px;
-  }
-  .intro .eyebrow {
-    font-size: 8px;
-    letter-spacing: 1.2px;
-    margin-bottom: 11px;
-  }
-  .intro h1 {
-    font-size: 32px;
-    letter-spacing: -1.2px;
-    line-height: 1.2;
-  }
-  .intro > div > p:last-child {
-    font-size: 13px;
   }
   .search-form {
     padding: 7px 8px 7px 12px;
@@ -1969,11 +1687,7 @@ fieldset > small {
     gap: 6px;
     margin-top: 12px;
   }
-  .filter-caption {
-    display: none;
-  }
-  .chip,
-  .quiet-chip {
+  .chip {
     font-size: 10px;
     padding: 5px 8px;
   }
@@ -1989,13 +1703,6 @@ fieldset > small {
   }
   .map-canvas {
     height: 255px;
-  }
-  .map-note {
-    font-size: 10px;
-    padding: 10px 12px;
-  }
-  .map-note small {
-    font-size: 8px;
   }
   .map-caption {
     font-size: 8px;
@@ -2015,33 +1722,6 @@ fieldset > small {
   .discovery-grid {
     gap: 22px;
   }
-  .results-heading {
-    padding-bottom: 12px;
-    gap: 8px;
-  }
-  .results-heading .eyebrow {
-    font-size: 7px;
-  }
-  .results-heading h2 {
-    font-size: 22px;
-    letter-spacing: -0.6px;
-  }
-  .results-heading p:last-child {
-    font-size: 10px;
-  }
-  .sort-label {
-    font-size: 9px;
-  }
-  .sort-label select {
-    font-size: 10px;
-    max-width: 120px;
-    min-height: 34px;
-  }
-  .match-legend {
-    font-size: 8px;
-    gap: 7px 10px;
-    padding: 10px 0 13px;
-  }
   .restaurant-card {
     flex-direction: column;
     margin-bottom: 17px;
@@ -2057,33 +1737,14 @@ fieldset > small {
     height: 100%;
     position: static;
   }
-  .card-map-index {
-    left: 12px;
-    top: 12px;
-    width: 27px;
-    height: 27px;
-    font-size: 11px;
-  }
   .save-button {
     width: 36px;
     height: 36px;
     right: 12px;
     top: 10px;
   }
-  .illustration-label {
-    font-size: 8px;
-  }
   .card-content {
     padding: 16px;
-  }
-  .card-title-row {
-    gap: 7px;
-    flex-direction: row;
-    align-items: center;
-  }
-  .card-title-row h3 {
-    font-size: 18px;
-    letter-spacing: -0.5px;
   }
   .match-badge {
     font-size: 8px;
@@ -2269,9 +1930,6 @@ fieldset > small {
   }
 }
 /* Keep evidence labels readable and primary mobile actions easy to touch. */
-.match-legend {
-  font-size: 10px;
-}
 .card-diet-details small {
   font-size: 10px;
 }
@@ -2299,10 +1957,6 @@ fieldset > small {
   min-width: 38px;
 }
 @media (max-width: 540px) {
-  .match-legend {
-    font-size: 10px;
-    gap: 8px 12px;
-  }
   .card-diet-details small {
     font-size: 10px;
   }
@@ -2327,8 +1981,7 @@ fieldset > small {
   .choice {
     min-height: 44px;
   }
-  .chip,
-  .quiet-chip {
+  .chip {
     min-height: 34px;
   }
   .details-button {
