@@ -366,7 +366,7 @@ export default function App() {
       ) : (
         <main className="discover-page" tabIndex={-1} aria-labelledby="discover-title">
           <div className="discover-hero">
-            <h1 id="discover-title">Find your next favorite meal</h1>
+            <h1 id="discover-title">Find your next favorite group dining spot</h1>
           </div>
           <div className="discover-search">
             <form
